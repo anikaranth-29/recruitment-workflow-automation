@@ -1,0 +1,1827 @@
+{
+  "name": "Recruitment Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Recruitment",
+        "formDescription": "Choose the stage, then fill only the fields for that stage. Hiring Request: Job Title to Hiring Manager. Add Candidate: Requisition ID, Candidate Name, Recruitment Source, Recruiter. Interview Result: Recruitment ID, Interview Round, Result, Feedback. A Pass in Round 2 selects the candidate and notifies Onboarding.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Stage",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Hiring Request"
+                  },
+                  {
+                    "option": "Add Candidate"
+                  },
+                  {
+                    "option": "Interview Result"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job Title",
+              "placeholder": "Hiring Request only"
+            },
+            {
+              "fieldLabel": "Department",
+              "placeholder": "Hiring Request only"
+            },
+            {
+              "fieldLabel": "Location",
+              "placeholder": "Hiring Request only"
+            },
+            {
+              "fieldLabel": "Headcount",
+              "fieldType": "number",
+              "placeholder": "Hiring Request only"
+            },
+            {
+              "fieldLabel": "Budget (₹)",
+              "fieldType": "number",
+              "placeholder": "Hiring Request only"
+            },
+            {
+              "fieldLabel": "Hiring Manager",
+              "placeholder": "Hiring Request only"
+            },
+            {
+              "fieldLabel": "Requisition ID",
+              "placeholder": "Add Candidate only"
+            },
+            {
+              "fieldLabel": "Candidate Name",
+              "placeholder": "Add Candidate only"
+            },
+            {
+              "fieldLabel": "Recruitment Source",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Referral"
+                  },
+                  {
+                    "option": "LinkedIn"
+                  },
+                  {
+                    "option": "Job Portal"
+                  },
+                  {
+                    "option": "Agency"
+                  },
+                  {
+                    "option": "Campus"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Recruiter",
+              "placeholder": "Add Candidate only"
+            },
+            {
+              "fieldLabel": "Recruitment ID",
+              "placeholder": "Interview Result only"
+            },
+            {
+              "fieldLabel": "Interview Round",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Round 1 - Hiring Manager"
+                  },
+                  {
+                    "option": "Round 2 - HR"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Result",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Pass"
+                  },
+                  {
+                    "option": "Fail"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Feedback",
+              "fieldType": "textarea",
+              "placeholder": "Interview Result only"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "path": "recruitment",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you. Your submission has been processed."
+            }
+          }
+        }
+      },
+      "id": "c1b7edac-9bca-4dfd-b5be-ec56cf58e93c",
+      "name": "Recruitment Start Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "k1",
+                    "leftValue": "={{ $json[\"Stage\"] }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "Hiring Request"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "Hiring Request"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "k2",
+                    "leftValue": "={{ $json[\"Stage\"] }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "Add Candidate"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "Add Candidate"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "k3",
+                    "leftValue": "={{ $json[\"Stage\"] }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "Interview Result"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "Interview Result"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "84ac716d-fe9f-4988-888b-4723e0f327f5",
+      "name": "Route by Stage",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        544,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "Requisition ID",
+              "value": "=REQ-{{ $now.toFormat(\"yyMMdd-HHmmss\") }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "Job Title",
+              "value": "={{ $json[\"Job Title\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "Department",
+              "value": "={{ $json[\"Department\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "Location",
+              "value": "={{ $json[\"Location\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "Headcount",
+              "value": "={{ $json[\"Headcount\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "a6",
+              "name": "Budget (₹)",
+              "value": "={{ $json[\"Budget (₹)\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "a7",
+              "name": "Hiring Manager",
+              "value": "={{ $json[\"Hiring Manager\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "Request Date",
+              "value": "={{ $now.toFormat(\"yyyy-MM-dd\") }}",
+              "type": "string"
+            },
+            {
+              "id": "a9",
+              "name": "Approval Status",
+              "value": "Pending",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f5cf2f5e-fbd3-4ddc-8f21-3721d2a3109e",
+      "name": "Prepare Requisition",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        848,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Requisition ID": "={{ $json[\"Requisition ID\"] }}",
+            "Job Title": "={{ $json[\"Job Title\"] }}",
+            "Department": "={{ $json[\"Department\"] }}",
+            "Location": "={{ $json[\"Location\"] }}",
+            "Headcount": "={{ $json[\"Headcount\"] }}",
+            "Budget (₹)": "={{ $json[\"Budget (₹)\"] }}",
+            "Hiring Manager": "={{ $json[\"Hiring Manager\"] }}",
+            "Request Date": "={{ $json[\"Request Date\"] }}",
+            "Approval Status": "={{ $json[\"Approval Status\"] }}"
+          },
+          "schema": [
+            {
+              "id": "Requisition ID",
+              "displayName": "Requisition ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Headcount",
+              "displayName": "Headcount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget (₹)",
+              "displayName": "Budget (₹)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hiring Manager",
+              "displayName": "Hiring Manager",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Request Date",
+              "displayName": "Request Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approver Comments",
+              "displayName": "Approver Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approved Date",
+              "displayName": "Approved Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "38e9ea16-10d8-4632-aa3d-aa68f95c3beb",
+      "name": "Save Requisition to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Prepare Requisition').item.json['Headcount'] }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "rightValue": 0
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $('Prepare Requisition').item.json['Budget (₹)'] }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "rightValue": 0
+            },
+            {
+              "id": "c3",
+              "leftValue": "={{ $('Prepare Requisition').item.json['Job Title'] }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "140f5ee0-2521-4909-bc6b-a8d3ef3eab59",
+      "name": "Information Complete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "approver@example.com",
+        "subject": "=Approval needed: {{ $('Prepare Requisition').item.json['Job Title'] }} ({{ $('Prepare Requisition').item.json['Requisition ID'] }})",
+        "message": "=A new hiring request needs your validation.\n\nRequisition: {{ $('Prepare Requisition').item.json['Requisition ID'] }}\nRole: {{ $('Prepare Requisition').item.json['Job Title'] }}\nDepartment: {{ $('Prepare Requisition').item.json['Department'] }}\nLocation: {{ $('Prepare Requisition').item.json['Location'] }}\nHeadcount: {{ $('Prepare Requisition').item.json['Headcount'] }}\nBudget (INR): {{ $('Prepare Requisition').item.json['Budget (₹)'] }}\nHiring Manager: {{ $('Prepare Requisition').item.json['Hiring Manager'] }}\n\nPlease confirm headcount and budget are approved.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "disapproveLabel": "Reject"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 7,
+              "resumeUnit": "days"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "de4c39c1-2044-4028-8a29-33902fa02c5a",
+      "name": "Request HR Approval",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1744,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "d1",
+              "leftValue": "={{ $json.data.approved }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4f0c46fd-7fe9-4ff6-bf59-674076bf39b2",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Requisition ID": "={{ $('Prepare Requisition').item.json['Requisition ID'] }}",
+            "Approval Status": "Approved",
+            "Approved Date": "={{ $now.toFormat(\"yyyy-MM-dd\") }}"
+          },
+          "matchingColumns": [
+            "Requisition ID"
+          ],
+          "schema": [
+            {
+              "id": "Requisition ID",
+              "displayName": "Requisition ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approved Date",
+              "displayName": "Approved Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2da4e93-3152-45fe-823e-b07ddc594386",
+      "name": "Mark Approved",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2336,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "Stage",
+              "value": "={{ $('Recruitment Start Form').item.json['Stage'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "Completed At",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c9d12f96-fabd-4734-acb6-c088406576fc",
+      "name": "Recruitment Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2704,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Requisition ID": "={{ $('Prepare Requisition').item.json['Requisition ID'] }}",
+            "Approval Status": "Rejected"
+          },
+          "matchingColumns": [
+            "Requisition ID"
+          ],
+          "schema": [
+            {
+              "id": "Requisition ID",
+              "displayName": "Requisition ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "32ae8cbc-4c5b-4b45-b27a-f968fe46fb77",
+      "name": "Mark Rejected",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2336,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Requisition ID": "={{ $('Prepare Requisition').item.json['Requisition ID'] }}",
+            "Approval Status": "Returned for Completion"
+          },
+          "matchingColumns": [
+            "Requisition ID"
+          ],
+          "schema": [
+            {
+              "id": "Requisition ID",
+              "displayName": "Requisition ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "82b7b5d3-783c-418c-a428-8406bb2a81be",
+      "name": "Mark Returned for Completion",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1744,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Requisition ID",
+              "lookupValue": "={{ $json[\"Requisition ID\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "70dcdf00-f747-405a-86e6-a579c541a8ea",
+      "name": "Find Requisition",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        496
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ $json[\"Approval Status\"] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "Approved"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ec88436d-47ea-409a-85a1-2a07eaca64dd",
+      "name": "Requisition Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Recruitment ID": "=REC-{{ $now.toFormat(\"yyMMdd-HHmmss\") }}",
+            "Requisition ID": "={{ $('Recruitment Start Form').item.json['Requisition ID'] }}",
+            "Candidate Name": "={{ $('Recruitment Start Form').item.json['Candidate Name'] }}",
+            "Recruitment Source": "={{ $('Recruitment Start Form').item.json['Recruitment Source'] }}",
+            "Application Date": "={{ $now.toFormat(\"yyyy-MM-dd\") }}",
+            "Recruiter": "={{ $('Recruitment Start Form').item.json['Recruiter'] }}",
+            "Hiring Manager": "={{ $json[\"Hiring Manager\"] }}",
+            "Stage Status": "Applied",
+            "Next Action": "Schedule Round 1 (Hiring Manager)"
+          },
+          "schema": [
+            {
+              "id": "Recruitment ID",
+              "displayName": "Recruitment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Requisition ID",
+              "displayName": "Requisition ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recruitment Source",
+              "displayName": "Recruitment Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Application Date",
+              "displayName": "Application Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recruiter",
+              "displayName": "Recruiter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hiring Manager",
+              "displayName": "Hiring Manager",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Stage Status",
+              "displayName": "Stage Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Next Action",
+              "displayName": "Next Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8f7a52fa-0f82-4eb7-8cb3-c77166731230",
+      "name": "Add Candidate to Recruitment",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ $json[\"Result\"] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "Pass"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "51d7c559-f4bb-4957-866d-18500b74aa16",
+      "name": "Interview Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Recruitment ID": "={{ $json[\"Recruitment ID\"] }}",
+            "Interview Stage": "={{ $json[\"Interview Round\"] }}",
+            "Interview Feedback": "={{ $json[\"Feedback\"] }}",
+            "Stage Status": "={{ \"Passed - \" + $json[\"Interview Round\"] }}",
+            "Next Action": "={{ $json[\"Interview Round\"] === \"Round 1 - Hiring Manager\" ? \"Schedule Round 2 (HR)\" : \"Ready for Selection\" }}"
+          },
+          "matchingColumns": [
+            "Recruitment ID"
+          ],
+          "schema": [
+            {
+              "id": "Recruitment ID",
+              "displayName": "Recruitment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Stage",
+              "displayName": "Interview Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Feedback",
+              "displayName": "Interview Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Stage Status",
+              "displayName": "Stage Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Next Action",
+              "displayName": "Next Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5e484d99-9742-472f-914a-3ddbd8fe0267",
+      "name": "Mark Interview Passed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Recruitment ID": "={{ $json[\"Recruitment ID\"] }}",
+            "Interview Stage": "={{ $json[\"Interview Round\"] }}",
+            "Interview Feedback": "={{ $json[\"Feedback\"] }}",
+            "Stage Status": "={{ \"Failed - \" + $json[\"Interview Round\"] }}",
+            "Next Action": "Close candidate",
+            "Selection Decision": "Rejected"
+          },
+          "matchingColumns": [
+            "Recruitment ID"
+          ],
+          "schema": [
+            {
+              "id": "Recruitment ID",
+              "displayName": "Recruitment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Stage",
+              "displayName": "Interview Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Feedback",
+              "displayName": "Interview Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Stage Status",
+              "displayName": "Stage Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Next Action",
+              "displayName": "Next Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Selection Decision",
+              "displayName": "Selection Decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5be78663-cdba-4dfc-b201-fd6eb061b422",
+      "name": "Mark Interview Failed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Recruitment ID",
+              "lookupValue": "={{ $('Recruitment Start Form').item.json[\"Recruitment ID\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db99825e-2faa-4cd3-98e3-377f4d82ed10",
+      "name": "Find Candidate",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        1200
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "s1",
+              "leftValue": "={{ $json[\"Next Action\"] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "Ready for Selection"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "327c9ba0-0403-4aba-9a18-25e0ad9507cb",
+      "name": "Ready for Selection?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Recruitment ID": "={{ $('Recruitment Start Form').item.json['Recruitment ID'] }}",
+            "Selection Decision": "Selected",
+            "Stage Status": "Selected",
+            "Next Action": "Prepare Offer"
+          },
+          "matchingColumns": [
+            "Recruitment ID"
+          ],
+          "schema": [
+            {
+              "id": "Recruitment ID",
+              "displayName": "Recruitment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Stage Status",
+              "displayName": "Stage Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Next Action",
+              "displayName": "Next Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Selection Decision",
+              "displayName": "Selection Decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e539bcb8-b5cc-4e82-ae78-52306dcf65e0",
+      "name": "Mark Selected",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1744,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Candidate Name": "={{ $('Find Candidate').item.json['Candidate Name'] }}",
+            "Employee ID": "={{ $('Find Candidate').item.json['Employee ID'] }}",
+            "Joining Checklist Status": "Not Started"
+          },
+          "schema": [
+            {
+              "id": "Employee ID",
+              "displayName": "Employee ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Joining Checklist Status",
+              "displayName": "Joining Checklist Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "64b97d02-34fe-440e-8102-9e2419305bba",
+      "name": "Add to Onboarding",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2048,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## One start, one end\nEverything starts at **Recruitment Start Form** and finishes at **Recruitment Output**. Connect Recruitment Output to the Employee Life Cycle workflow later.\n\nBefore going live: open **Request HR Approval** and type the approver email in the To field.",
+        "height": 304,
+        "color": 4
+      },
+      "id": "8555a59b-d872-4ec7-80c2-c29e39a8702a",
+      "name": "Sticky Note e9b9c459",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Requisition ID",
+              "lookupValue": "={{ $('Find Candidate').item.json[\"Requisition ID\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "770370cd-cd73-4953-a7ee-77bc8bbd0de4",
+      "name": "Find Position Details",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2336,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_GOOGLE_SHEET_AFTER_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RESELECT_WORKSHEET_AFTER_IMPORT"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Job Title",
+              "lookupValue": "={{ $json[\"Job Title\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "id": "13af16df-779b-48d4-ab5a-0ee049b4b2a2",
+      "name": "Find Band",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2640,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "onboarding@example.com",
+        "subject": "=New joiner selected: {{ $('Find Candidate').item.json[\"Candidate Name\"] }} - {{ $('Find Position Details').item.json[\"Job Title\"] }} ({{ $json[\"Grade/Band\"] }})",
+        "emailType": "text",
+        "message": "=Hi Onboarding Team,\n\nA candidate has been selected and is ready for onboarding.\n\nCandidate: {{ $('Find Candidate').item.json[\"Candidate Name\"] }}\nPosition: {{ $('Find Position Details').item.json[\"Job Title\"] }}\nBand: {{ $json[\"Grade/Band\"] }}\nDepartment: {{ $('Find Position Details').item.json[\"Department\"] }}\nLocation: {{ $('Find Position Details').item.json[\"Location\"] }}\nHiring Manager: {{ $('Find Position Details').item.json[\"Hiring Manager\"] }}\nRecruitment ID: {{ $('Find Candidate').item.json[\"Recruitment ID\"] }}\n\nPlease:\n1. Start the joining checklist (documents, laptop and assets, system access).\n2. Assign an onboarding owner and a buddy.\n3. Schedule the induction once the joining date is confirmed.\n\nThe candidate has also been added to the Onboarding sheet. Please reach out to the Recruitment Team if you need anything else.\n\nThanks,\nRecruitment Team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e8c9077e-fc4d-4a88-9d49-959aacfa281e",
+      "name": "Email Onboarding Team",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2944,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $('Recruitment Start Form').item.json[\"Interview Round\"] }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "Round 2 - HR"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "5693bbe8-7c2e-4fc4-badc-3a6aa39aecf3",
+      "name": "Final Round Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        720
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recruitment Start Form": {
+      "main": [
+        [
+          {
+            "node": "Route by Stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Stage": {
+      "main": [
+        [
+          {
+            "node": "Prepare Requisition",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find Requisition",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Interview Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Prepare Requisition": {
+      "main": [
+        [
+          {
+            "node": "Save Requisition to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Requisition to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Information Complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Complete?": {
+      "main": [
+        [
+          {
+            "node": "Request HR Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Returned for Completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request HR Approval": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Mark Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Approved": {
+      "main": [
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Rejected": {
+      "main": [
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Returned for Completion": {
+      "main": [
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Requisition": {
+      "main": [
+        [
+          {
+            "node": "Requisition Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requisition Approved?": {
+      "main": [
+        [
+          {
+            "node": "Add Candidate to Recruitment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Candidate to Recruitment": {
+      "main": [
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interview Passed?": {
+      "main": [
+        [
+          {
+            "node": "Mark Interview Passed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Interview Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Interview Failed": {
+      "main": [
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Candidate": {
+      "main": [
+        [
+          {
+            "node": "Ready for Selection?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready for Selection?": {
+      "main": [
+        [
+          {
+            "node": "Mark Selected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Selected": {
+      "main": [
+        [
+          {
+            "node": "Add to Onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Onboarding": {
+      "main": [
+        [
+          {
+            "node": "Find Position Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Position Details": {
+      "main": [
+        [
+          {
+            "node": "Find Band",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Band": {
+      "main": [
+        [
+          {
+            "node": "Email Onboarding Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Onboarding Team": {
+      "main": [
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Interview Passed": {
+      "main": [
+        [
+          {
+            "node": "Final Round Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Round Passed?": {
+      "main": [
+        [
+          {
+            "node": "Find Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recruitment Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

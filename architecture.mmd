@@ -1,0 +1,37 @@
+flowchart TD
+    A[Recruitment Start Form] --> B{Route by Stage}
+
+    B -->|Hiring Request| C[Prepare Requisition]
+    C --> D[Save Requisition to Google Sheets]
+    D --> E{Required details complete?}
+    E -->|Yes| F[Request HR Approval by Gmail]
+    E -->|No| G[Mark Returned for Completion]
+    F --> H{Approved?}
+    H -->|Yes| I[Mark Approved]
+    H -->|No| J[Mark Rejected]
+
+    B -->|Add Candidate| K[Find Requisition]
+    K --> L{Requisition approved?}
+    L -->|Yes| M[Add Candidate to Recruitment Sheet]
+    L -->|No| Z[Recruitment Output]
+
+    B -->|Interview Result| O{Interview result = Pass?}
+    O -->|No| P[Mark Interview Failed]
+    O -->|Yes| Q[Mark Interview Passed]
+    Q --> R{Round 2 - HR?}
+    R -->|No| Z
+    R -->|Yes| T[Find Candidate]
+    T --> U{Ready for Selection?}
+    U -->|Yes| V[Mark Selected]
+    V --> W[Add Candidate to Onboarding Sheet]
+    W --> X[Find Position Details]
+    X --> X2[Find Grade / Band]
+    X2 --> Y[Email Onboarding Team]
+
+    I --> Z
+    J --> Z
+    G --> Z
+    M --> Z
+    P --> Z
+    U -->|No| Z
+    Y --> Z
